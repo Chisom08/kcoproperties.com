@@ -9,6 +9,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { startTourReminderScheduler } from "../tourReminderScheduler";
 import { registerStripeWebhook } from "../routers/rental/stripeWebhook";
+import { registerRentalExportRoute } from "../routers/rental/rentalExportRoute";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -42,6 +43,7 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  registerRentalExportRoute(app);
   // tRPC API
   app.use(
     "/api/trpc",

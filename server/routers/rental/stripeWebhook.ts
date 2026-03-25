@@ -108,7 +108,7 @@ export function registerStripeWebhook(app: Express) {
 
                     // Send applicant receipt (only if not yet submitted —
                     // the submit handler sends the full receipt on submission)
-                    if (appRow.status !== "submitted") {
+                    if (appRow.status !== "submitted" && appRow.status !== "pending") {
                       await sendApplicationReceipt({
                         applicationId,
                         applicantName,
@@ -128,8 +128,8 @@ export function registerStripeWebhook(app: Express) {
                       applicantEmail,
                       propertyAddress: appRow.propertyAddress,
                       paymentAmount: APPLICATION_FEE_CENTS,
-                      stripePaymentIntentId: paymentIntentId,
-                      stripeCheckoutSessionId: session.id,
+                      stripePaymentIntentId: paymentIntentId ?? "",
+                      stripeCheckoutSessionId: session.id ?? "",
                       paidAt: new Date(),
                     });
                   }

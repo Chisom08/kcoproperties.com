@@ -1,0 +1,1 @@
+ALTER TABLE `rental_applications` ADD `plaxPropertyId` varchar(64);

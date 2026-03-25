@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useLocation } from "wouter";
 import { AppLayout } from "@/features/rental/components/AppLayout";
 import { BotMessage } from "@/features/rental/components/OmiaBot";
@@ -33,7 +33,7 @@ const emptyCoApplicant = (): CoApplicant => ({
 });
 
 const QUESTIONS = [
-  { id: "propertyAddress", label: "Okay, first things first, what property are you applying for?", type: "text", placeholder: "Property address" },
+  { id: "propertyAddress", label: "Okay, first things first, what property are you applying for?", type: "property-select", placeholder: "Select a property" },
   { id: "name", label: "Got it. Now, what's your First and Last name?", type: "name" },
   { id: "ssn", label: "Thanks! And what's your Social Security number?", type: "text", placeholder: "XXX-XX-XXXX" },
   { id: "dateOfBirth", label: "And your Date of Birth?", type: "date" },
@@ -53,6 +53,7 @@ export default function PersonalInfo() {
 
   const [currentQ, setCurrentQ] = useState(0);
   const [formData, setFormData] = useState({
+    plaxPropertyId: "",
     propertyAddress: "",
     firstName: "",
     lastName: "",
@@ -95,6 +96,31 @@ export default function PersonalInfo() {
     { enabled: !!applicationId, refetchOnWindowFocus: false }
   );
 
+  const {
+    data: plaxProperties = [],
+    isLoading: plaxListLoading,
+    isError: plaxListError,
+    error: plaxListErr,
+  } = trpc.rental.application.listPlaxProperties.useQuery(undefined, {
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
+  const propertySelectOptions = useMemo(() => {
+    const list = [...plaxProperties];
+    if (
+      formData.plaxPropertyId &&
+      formData.propertyAddress &&
+      !list.some((p) => p.propertyId === formData.plaxPropertyId)
+    ) {
+      list.unshift({
+        propertyId: formData.plaxPropertyId,
+        propertyName: formData.propertyAddress,
+      });
+    }
+    return list;
+  }, [plaxProperties, formData.plaxPropertyId, formData.propertyAddress]);
+
   const questionRef = useRef<HTMLDivElement>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
 
@@ -110,6 +136,7 @@ export default function PersonalInfo() {
       // Restore form data from saved application
       setFormData((prev) => ({
         ...prev,
+        plaxPropertyId: savedApplication.plaxPropertyId || prev.plaxPropertyId,
         propertyAddress: savedApplication.propertyAddress || prev.propertyAddress,
         firstName: savedApplication.firstName || prev.firstName,
         lastName: savedApplication.lastName || prev.lastName,
@@ -195,7 +222,10 @@ export default function PersonalInfo() {
     const q = QUESTIONS[currentQ];
     switch (q.id) {
       case "propertyAddress":
-        if (!formData.propertyAddress.trim()) { toast.error("Please enter the property address."); return false; }
+        if (!formData.plaxPropertyId.trim()) {
+          toast.error("Please select a property from the list.");
+          return false;
+        }
         break;
       case "name":
         if (!formData.firstName.trim() || !formData.lastName.trim()) { toast.error("Please enter your first and last name."); return false; }
@@ -279,15 +309,36 @@ export default function PersonalInfo() {
         return (
           <div className="animate-slide-in">
             <BotMessage>{q.label}</BotMessage>
-            <input
-              type="text"
-              value={formData.propertyAddress}
-              onChange={(e) => set("propertyAddress", e.target.value)}
-              placeholder={q.placeholder}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm mt-2 focus:outline-none"
-              style={{ borderColor: formData.propertyAddress ? "#0099CC" : undefined }}
-              autoFocus
-            />
+            {plaxListLoading ? (
+              <p className="text-sm text-gray-500 mt-2">Loading properties…</p>
+            ) : plaxListError ? (
+              <p className="text-sm text-red-600 mt-2">
+                Could not load properties.{plaxListErr?.message ? ` (${plaxListErr.message})` : ""}
+              </p>
+            ) : (
+              <select
+                value={formData.plaxPropertyId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  const row = propertySelectOptions.find((p) => p.propertyId === id);
+                  setFormData((prev) => ({
+                    ...prev,
+                    plaxPropertyId: id,
+                    propertyAddress: row?.propertyName ?? (id ? prev.propertyAddress : ""),
+                  }));
+                }}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm mt-2 focus:outline-none bg-white"
+                style={{ borderColor: formData.plaxPropertyId ? "#0099CC" : undefined }}
+                autoFocus
+              >
+                <option value="">{q.placeholder}</option>
+                {propertySelectOptions.map((p) => (
+                  <option key={p.propertyId} value={p.propertyId}>
+                    {p.propertyName}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         );
 

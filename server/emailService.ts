@@ -208,7 +208,7 @@ export async function sendApplicationPdfEmail(
 
     await transporter.sendMail({
       from: SMTP_FROM,
-      to: ['kcopropertiesllc@gmail.com','apply@plaxsys.com'],
+      to: ['kcopropertiesllc@gmail.com','apply@kcoproperties.com'],
       subject,
       html,
       attachments: [
@@ -274,7 +274,7 @@ export async function sendApplicationReceipt(data: ApplicationReceiptData): Prom
 }
 
 /** Staff recipients for rental application PDF */
-const RENTAL_PDF_STAFF_EMAILS = ['muaazhanif2@gmail.com'];///'apply@kcoproperties.com', 'kcopropertiesllc@gmail.com'
+const RENTAL_PDF_STAFF_EMAILS = ['muaazhanif20@gmail.com'];//'kcopropertiesllc@gmail.com','apply@kcoproperties.com'/'apply@kcoproperties.com', 'kcopropertiesllc@gmail.com'
 
 export interface RentalApplicationPdfEmailData {
   applicationId: number;

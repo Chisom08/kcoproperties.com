@@ -353,8 +353,10 @@ export const rentalApplications = mysqlTable("rental_applications", {
   userId: int("userId"),
   status: mysqlEnum("status", ["draft", "submitted", "approved", "rejected", "pending", "under_review", "denied", "incomplete"]).default("draft").notNull(),
 
-  // Property
+  // Property (Plax / external listing)
   propertyAddress: text("propertyAddress"),
+  /** External property id from Plax API (`property_id`) */
+  plaxPropertyId: varchar("plaxPropertyId", { length: 64 }),
 
   // Personal Info
   firstName: varchar("firstName", { length: 100 }),

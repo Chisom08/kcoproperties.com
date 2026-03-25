@@ -8,6 +8,52 @@ import { sendApplicationReceipt, sendRentalApplicationPdfToStaff } from "../../e
 import { generateRentalApplicationPDF, type RentalApplicationPDFData } from "../../rentalPdfGenerator";
 import bcrypt from "bcryptjs";
 
+const PLAX_LIST_DEFAULT_URL = "https://plaxweb.com/api-properties-list.php";
+
+type PlaxListItem = { property_id: string; property_name: string; status?: string };
+
+async function fetchPlaxActiveProperties(): Promise<PlaxListItem[]> {
+  const secret = process.env.KCO_PROPERTIES_API_SECRET ?? process.env.API_SECRET_KEY;
+  if (!secret?.trim()) {
+    throw new Error("Property list is not configured (set KCO_PROPERTIES_API_SECRET).");
+  }
+  const url = process.env.PLAX_PROPERTIES_LIST_URL?.trim() || PLAX_LIST_DEFAULT_URL;
+
+  const res = await fetch(url, {
+    method: "GET",
+    headers: {
+      Authorization: secret,
+      Accept: "application/json",
+    },
+  });
+  const raw: unknown = await res.json().catch(() => null);
+
+  const parse = (body: unknown): PlaxListItem[] | null => {
+    if (!body || typeof body !== "object") return null;
+    const o = body as { status?: string; data?: unknown; message?: string };
+    if (!Array.isArray(o.data)) return null;
+    return o.data.filter(
+      (row): row is PlaxListItem =>
+        !!row &&
+        typeof row === "object" &&
+        typeof (row as PlaxListItem).property_id === "string" &&
+        typeof (row as PlaxListItem).property_name === "string"
+    );
+  };
+
+  const list = parse(raw);
+
+  if (!list) {
+    const msg =
+      raw && typeof raw === "object" && "message" in raw
+        ? String((raw as { message: unknown }).message)
+        : "Invalid response from property list API";
+    throw new Error(msg);
+  }
+
+  return list.filter((p) => String(p.status ?? "").toLowerCase() === "active");
+}
+
 async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10);
 }
@@ -17,6 +63,15 @@ async function verifyPassword(password: string, hash: string): Promise<boolean> 
 }
 
 export const applicationRouter = router({
+  /** Active properties from Plax (server uses API secret; never exposed to client). */
+  listPlaxProperties: publicProcedure.query(async () => {
+    const items = await fetchPlaxActiveProperties();
+    return items.map((p) => ({
+      propertyId: p.property_id,
+      propertyName: p.property_name,
+    }));
+  }),
+
   // Register a new applicant and create a draft application
   register: publicProcedure
     .input(
@@ -186,6 +241,7 @@ export const applicationRouter = router({
       };
 
       if (d.propertyAddress !== undefined) updateData.propertyAddress = s(d.propertyAddress);
+      if (d.plaxPropertyId !== undefined) updateData.plaxPropertyId = s(d.plaxPropertyId);
       if (d.firstName !== undefined) updateData.firstName = s(d.firstName);
       if (d.lastName !== undefined) updateData.lastName = s(d.lastName);
       if (d.ssn !== undefined) updateData.ssn = s(d.ssn);
@@ -560,7 +616,7 @@ export const applicationRouter = router({
       }
 
       // Don’t allow resuming a submitted application
-      if (app.status === "submitted" || app.status === "approved" || app.status === "denied") {
+      if (app.status === "pending" || app.status === "submitted" || app.status === "approved" || app.status === "denied") {
         return { alreadySubmitted: true, applicationId: app.id };
       }
 
@@ -612,7 +668,7 @@ export const applicationRouter = router({
 
       await db
         .update(applications)
-        .set({ status: "submitted", submittedAt: new Date(), currentStep: 7 })
+        .set({ status: "pending", submittedAt: new Date(), currentStep: 7 })
         .where(eq(applications.id, input.applicationId));
 
       const apps = await db
