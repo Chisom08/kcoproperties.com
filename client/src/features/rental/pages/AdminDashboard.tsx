@@ -5,11 +5,16 @@ import { useLocation } from "wouter";
 import {
   FileText, Users, CheckCircle2, Clock, XCircle, Eye, Download,
   Building2, LogOut, BarChart3, Search, Filter, ChevronDown, ChevronRight,
-  CreditCard
+  CreditCard, UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 
-type ApplicationStatus = "pending" | "under_review" | "approved" | "denied" | "incomplete";
+type ApplicationStatus =
+  | "pending"
+  | "under_review"
+  | "onboarding"
+  | "approved"
+  | "rejected";
 
 interface Application {
   id: number;
@@ -25,11 +30,11 @@ interface Application {
 }
 
 const STATUS_CONFIG: Record<ApplicationStatus, { label: string; color: string; icon: React.ReactNode }> = {
+  onboarding: { label: "Onboarding", color: "#8B5CF6", icon: <UserRound size={14} /> },
   pending: { label: "Pending", color: "#F59E0B", icon: <Clock size={14} /> },
   under_review: { label: "Under Review", color: "#0099CC", icon: <Eye size={14} /> },
   approved: { label: "Approved", color: "#10B981", icon: <CheckCircle2 size={14} /> },
-  denied: { label: "Denied", color: "#CC0000", icon: <XCircle size={14} /> },
-  incomplete: { label: "Incomplete", color: "#9CA3AF", icon: <Clock size={14} /> },
+  rejected: { label: "Rejected", color: "#CC0000", icon: <XCircle size={14} /> },
 };
 
 export default function AdminDashboard() {
@@ -84,7 +89,14 @@ export default function AdminDashboard() {
   }
 
   const applications: Application[] = applicationsData?.applications ?? [];
-  const stats = applicationsData?.stats ?? { total: 0, pending: 0, underReview: 0, approved: 0, denied: 0 };
+  const stats = applicationsData?.stats ?? {
+    total: 0,
+    onboarding: 0,
+    pending: 0,
+    underReview: 0,
+    approved: 0,
+    rejected: 0,
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -116,13 +128,14 @@ export default function AdminDashboard() {
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
           {[
             { label: "Total", value: stats.total, color: "#0099CC", icon: <FileText size={18} /> },
+            { label: "Onboarding", value: stats.onboarding, color: "#8B5CF6", icon: <UserRound size={18} /> },
             { label: "Pending", value: stats.pending, color: "#F59E0B", icon: <Clock size={18} /> },
             { label: "Under Review", value: stats.underReview, color: "#0099CC", icon: <Eye size={18} /> },
             { label: "Approved", value: stats.approved, color: "#10B981", icon: <CheckCircle2 size={18} /> },
-            { label: "Denied", value: stats.denied, color: "#CC0000", icon: <XCircle size={18} /> },
+            { label: "Rejected", value: stats.rejected, color: "#CC0000", icon: <XCircle size={18} /> },
           ].map((stat) => (
             <div key={stat.label} className="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
@@ -155,11 +168,11 @@ export default function AdminDashboard() {
                 className="pl-8 pr-8 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#0099CC] bg-white appearance-none"
               >
                 <option value="all">All Statuses</option>
+                <option value="onboarding">Onboarding</option>
                 <option value="pending">Pending</option>
                 <option value="under_review">Under Review</option>
                 <option value="approved">Approved</option>
-                <option value="denied">Denied</option>
-                <option value="incomplete">Incomplete</option>
+                <option value="rejected">Rejected</option>
               </select>
               <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             </div>
@@ -277,11 +290,11 @@ export default function AdminDashboard() {
                           }
                           className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white focus:outline-none focus:border-[#0099CC]"
                         >
+                          <option value="onboarding">Onboarding</option>
                           <option value="pending">Pending</option>
                           <option value="under_review">Under Review</option>
                           <option value="approved">Approved</option>
-                          <option value="denied">Denied</option>
-                          <option value="incomplete">Incomplete</option>
+                          <option value="rejected">Rejected</option>
                         </select>
                       </div>
                     </div>
@@ -446,7 +459,15 @@ export default function AdminDashboard() {
                   <section>
                     <h4 className="text-sm font-bold text-red-600 mb-3 uppercase tracking-wide">Update Status</h4>
                     <div className="flex gap-2 flex-wrap">
-                      {(["pending", "under_review", "approved", "denied"] as ApplicationStatus[]).map((s) => {
+                      {(
+                        [
+                          "onboarding",
+                          "pending",
+                          "under_review",
+                          "approved",
+                          "rejected",
+                        ] as ApplicationStatus[]
+                      ).map((s) => {
                         const cfg = STATUS_CONFIG[s];
                         return (
                           <button

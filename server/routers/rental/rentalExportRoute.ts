@@ -6,7 +6,9 @@ import {
   rentalApplications,
   coApplicants,
   vehicles,
+  RENTAL_APPLICATION_STATUS_VALUES,
 } from "../../../drizzle/schema";
+import type { RentalApplicationWorkflowStatus } from "../../../drizzle/schema";
 
 function getConfiguredSecret(): string | undefined {
   const s =
@@ -91,8 +93,14 @@ async function fetchPlaxPropertyNameMap(): Promise<Map<string, string>> {
   return map;
 }
 
+const RENTAL_STATUS_SET = new Set<string>(RENTAL_APPLICATION_STATUS_VALUES);
+
+function isRentalWorkflowStatus(s: unknown): s is RentalApplicationWorkflowStatus {
+  return typeof s === "string" && RENTAL_STATUS_SET.has(s);
+}
+
 /**
- * Server-to-server: full submitted rental applications in one response.
+ * Server-to-server: all rental applications (every status) in one response.
  * Auth: Authorization header = secret (optional "Bearer " prefix).
  * Secrets tried: RENTAL_EXPORT_API_SECRET, then KCO_PROPERTIES_API_SECRET, then API_SECRET_KEY.
  */
@@ -121,8 +129,7 @@ export function registerRentalExportRoute(app: Express) {
           lastName: rentalApplications.lastName,
           email: rentalApplications.email,
         })
-        .from(rentalApplications)
-        .where(eq(rentalApplications.status, "pending"));
+        .from(rentalApplications);
 
       const plaxIds = apps
         .map((a) => a.plaxPropertyId)
@@ -163,6 +170,69 @@ export function registerRentalExportRoute(app: Express) {
     } catch (e) {
       console.error("[rental-submitted-export]", e);
       return res.status(500).json({ error: "Export failed" });
+    }
+  });
+
+  /**
+   * Server-to-server: update rental application status by id.
+   * Auth: Authorization header = secret (optional "Bearer " prefix).
+   * Body JSON: { "applicationId": number, "status": "pending" | "under_review" | "onboarding" | "approved" | "rejected" }
+   */
+  app.post("/api/integration/rental-application-status", async (req: Request, res: Response) => {
+    if (!getConfiguredSecret()) {
+      return res.status(503).json({ error: "Export API not configured" });
+    }
+    if (!authorizeExport(req)) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const body = req.body as { applicationId?: unknown; status?: unknown };
+    const applicationId = Number(body?.applicationId);
+    if (!Number.isFinite(applicationId) || !Number.isInteger(applicationId) || applicationId < 1) {
+      return res.status(400).json({ error: "Invalid applicationId" });
+    }
+    if (!isRentalWorkflowStatus(body?.status)) {
+      return res.status(400).json({
+        error: "Invalid status",
+        allowed: [...RENTAL_APPLICATION_STATUS_VALUES],
+      });
+    }
+
+    const db = await getDb();
+    if (!db) {
+      return res.status(503).json({ error: "Database unavailable" });
+    }
+
+    try {
+      const existing = await db
+        .select({ id: rentalApplications.id })
+        .from(rentalApplications)
+        .where(eq(rentalApplications.id, applicationId))
+        .limit(1);
+
+      if (existing.length === 0) {
+        return res.status(404).json({ error: "Application not found" });
+      }
+
+      await db
+        .update(rentalApplications)
+        .set({ status: body.status })
+        .where(eq(rentalApplications.id, applicationId));
+
+      const [updated] = await db
+        .select({ id: rentalApplications.id, status: rentalApplications.status })
+        .from(rentalApplications)
+        .where(eq(rentalApplications.id, applicationId))
+        .limit(1);
+
+      return res.json({
+        success: true,
+        applicationId: updated?.id ?? applicationId,
+        status: updated?.status ?? body.status,
+      });
+    } catch (e) {
+      console.error("[rental-application-status]", e);
+      return res.status(500).json({ error: "Update failed" });
     }
   });
 

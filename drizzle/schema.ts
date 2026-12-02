@@ -344,6 +344,17 @@ export const vehicles = mysqlTable("vehicles", {
 export type Vehicle = typeof vehicles.$inferSelect;
 export type InsertVehicle = typeof vehicles.$inferInsert;
 
+/** Allowed values for `rental_applications.status` (keep in sync with DB enum + integration API). */
+export const RENTAL_APPLICATION_STATUS_VALUES = [
+  "pending",
+  "under_review",
+  "onboarding",
+  "approved",
+  "rejected",
+] as const;
+
+export type RentalApplicationWorkflowStatus = (typeof RENTAL_APPLICATION_STATUS_VALUES)[number];
+
 /**
  * Rental Applications table - for the rental app feature module
  * This is separate from the main applications table to avoid schema conflicts
@@ -351,7 +362,7 @@ export type InsertVehicle = typeof vehicles.$inferInsert;
 export const rentalApplications = mysqlTable("rental_applications", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId"),
-  status: mysqlEnum("status", ["draft", "submitted", "approved", "rejected", "pending", "under_review", "denied", "incomplete"]).default("draft").notNull(),
+  status: mysqlEnum("status", [...RENTAL_APPLICATION_STATUS_VALUES]).default("onboarding").notNull(),
 
   // Property (Plax / external listing)
   propertyAddress: text("propertyAddress"),

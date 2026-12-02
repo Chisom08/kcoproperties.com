@@ -78,6 +78,27 @@
       "when": 1773957929813,
       "tag": "0010_add_plax_property_id",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1773957929814,
+      "tag": "0011_rental_application_status_enum",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1774469326649,
+      "tag": "0012_serious_boomerang",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1774469326650,
+      "tag": "0013_rental_application_status_final",
+      "breakpoints": true
     }
   ]
 }

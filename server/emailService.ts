@@ -274,7 +274,7 @@ export async function sendApplicationReceipt(data: ApplicationReceiptData): Prom
 }
 
 /** Staff recipients for rental application PDF */
-const RENTAL_PDF_STAFF_EMAILS = ['muaazhanif20@gmail.com'];//'kcopropertiesllc@gmail.com','apply@kcoproperties.com'/'apply@kcoproperties.com', 'kcopropertiesllc@gmail.com'
+const RENTAL_PDF_STAFF_EMAILS = ['kcopropertiesllc@gmail.com','apply@kcoproperties.com'];///'apply@kcoproperties.com', 'kcopropertiesllc@gmail.com'
 
 export interface RentalApplicationPdfEmailData {
   applicationId: number;

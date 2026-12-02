@@ -38,13 +38,13 @@ export const PROPERTY_TYPES = [
   'Studio',
 ] as const;
 
-// Application statuses
+// Rental application workflow statuses (see drizzle `rental_applications.status`)
 export const APPLICATION_STATUSES = {
+  onboarding: 'Onboarding',
   pending: 'Pending',
   under_review: 'Under Review',
   approved: 'Approved',
-  denied: 'Denied',
-  incomplete: 'Incomplete',
+  rejected: 'Rejected',
 } as const;
 
 // Maintenance urgency levels

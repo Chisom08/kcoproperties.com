@@ -106,9 +106,9 @@ export function registerStripeWebhook(app: Express) {
                         ? session.payment_intent
                         : session.payment_intent?.id || null;
 
-                    // Send applicant receipt (only if not yet submitted —
-                    // the submit handler sends the full receipt on submission)
-                    if (appRow.status !== "submitted" && appRow.status !== "pending") {
+                    // Send applicant receipt when still in onboarding (paid before final submit);
+                    // after submit, status is pending and the submit handler sends the full receipt.
+                    if (appRow.status === "onboarding") {
                       await sendApplicationReceipt({
                         applicationId,
                         applicantName,

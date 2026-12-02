@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { publicProcedure, protectedProcedure, router } from "../../_core/trpc";
 import { getDb } from "../../db";
-import { rentalApplications as applications, coApplicants, vehicles } from "../../../drizzle/schema";
+import {
+  rentalApplications as applications,
+  coApplicants,
+  vehicles,
+  RENTAL_APPLICATION_STATUS_VALUES,
+} from "../../../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { notifyOwner } from "../../_core/notification";
 import { sendApplicationReceipt, sendRentalApplicationPdfToStaff } from "../../emailService";
@@ -72,7 +77,7 @@ export const applicationRouter = router({
     }));
   }),
 
-  // Register a new applicant and create a draft application
+  // Register a new applicant and create an onboarding (in-progress) application
   register: publicProcedure
     .input(
       z.object({
@@ -111,7 +116,7 @@ export const applicationRouter = router({
         lastName,
         passwordHash: hash,
         currentStep: 3,
-        status: "draft",
+        status: "onboarding",
       });
 
       const appId = (result as unknown as [{ insertId: number }, unknown])[0].insertId;
@@ -438,7 +443,7 @@ export const applicationRouter = router({
     .input(
       z.object({
         search: z.string().optional(),
-        status: z.enum(["pending", "under_review", "approved", "denied", "incomplete", "draft", "submitted"]).optional(),
+        status: z.enum(RENTAL_APPLICATION_STATUS_VALUES).optional(),
       })
     )
     .query(async ({ input, ctx }) => {
@@ -464,10 +469,11 @@ export const applicationRouter = router({
 
       const stats = {
         total: filtered.length,
-        pending: filtered.filter((a) => a.status === "pending" || a.status === "submitted").length,
+        onboarding: filtered.filter((a) => a.status === "onboarding").length,
+        pending: filtered.filter((a) => a.status === "pending").length,
         underReview: filtered.filter((a) => a.status === "under_review").length,
         approved: filtered.filter((a) => a.status === "approved").length,
-        denied: filtered.filter((a) => a.status === "denied").length,
+        rejected: filtered.filter((a) => a.status === "rejected").length,
       };
 
       return {
@@ -477,7 +483,7 @@ export const applicationRouter = router({
           lastName: app.lastName,
           email: app.email ?? "",
           propertyAddress: app.propertyAddress,
-          status: (app.status === "submitted" ? "pending" : app.status || "pending") as "pending" | "under_review" | "approved" | "denied" | "incomplete",
+          status: app.status,
           currentStep: app.currentStep || 1,
           paymentStatus: app.paymentStatus || "unpaid",
           createdAt: app.createdAt,
@@ -522,7 +528,7 @@ export const applicationRouter = router({
     .input(
       z.object({
         applicationId: z.number(),
-        status: z.enum(["pending", "under_review", "approved", "denied", "incomplete"]),
+        status: z.enum(RENTAL_APPLICATION_STATUS_VALUES),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -615,8 +621,13 @@ export const applicationRouter = router({
         return { expired: true, applicationId: app.id, email: app.email };
       }
 
-      // Don’t allow resuming a submitted application
-      if (app.status === "pending" || app.status === "submitted" || app.status === "approved" || app.status === "denied") {
+      // Don’t allow resuming once the application has left the onboarding (in-progress) state
+      if (
+        app.status === "pending" ||
+        app.status === "under_review" ||
+        app.status === "approved" ||
+        app.status === "rejected"
+      ) {
         return { alreadySubmitted: true, applicationId: app.id };
       }
 
