@@ -27,19 +27,29 @@ export default function CorporateLease() {
       title: "RENT HOUSES",
       subtitle: "THAT FEEL LIKE",
       highlight: "HOME",
-      image: "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?w=1920&h=1080&fit=crop"
+      image: "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?w=1920&h=1080&fit=crop",
+      alt: "Bright, modern rental home kitchen"
     },
     {
       title: "FULLY FURNISHED",
       subtitle: "CORPORATE",
       highlight: "HOUSING",
-      image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1920&h=1080&fit=crop"
+      image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1920&h=1080&fit=crop",
+      alt: "Modern furnished apartment living room"
     },
     {
       title: "COMFORTABLE",
       subtitle: "& FUNCTIONAL",
       highlight: "LIVING",
-      image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1920&h=1080&fit=crop"
+      image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1920&h=1080&fit=crop",
+      alt: "Comfortable apartment interior"
+    },
+    {
+      title: "MODERN",
+      subtitle: "SPACES FOR",
+      highlight: "EVERY STAY",
+      image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1920&h=1080&fit=crop",
+      alt: "Contemporary furnished rental home interior"
     }
   ];
 
@@ -48,14 +58,6 @@ export default function CorporateLease() {
     "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&h=800&fit=crop",
     "https://images.unsplash.com/photo-1556912173-46c336c7fd55?w=1200&h=800&fit=crop"
   ];
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
-  };
 
   const nextGalleryImage = () => {
     setCurrentGalleryImage((prev) => (prev + 1) % galleryImages.length);
@@ -69,47 +71,79 @@ export default function CorporateLease() {
     <div className="min-h-screen flex flex-col">
       <Header />
 
-      {/* Hero Slider Section */}
-      <section className="relative h-[600px] overflow-hidden">
-        {heroSlides.map((slide, index) => (
+      {/* Full-Screen Hero Slider */}
+      <main className="flex-1">
+        <section className="relative h-screen flex items-center justify-center overflow-hidden bg-gray-900">
           <div
-            key={index}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              index === currentSlide ? "opacity-100" : "opacity-0"
-            }`}
+            className="absolute inset-0 overflow-hidden"
+            role="region"
+            aria-label="Corporate housing photos"
+            aria-roledescription="carousel"
           >
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url(${slide.image})` }}
-            >
-              <div className="absolute inset-0 bg-black/30" />
-            </div>
-            <div className="relative container h-full flex items-center">
-              <div className="max-w-2xl">
-                <h1 className="text-6xl md:text-7xl font-bold mb-4 font-serif">
-                  <span className="text-[#0B2545] block">{slide.title}</span>
-                  <span className="text-[#0B2545] block">{slide.subtitle}</span>
-                  <span className="text-[#E89B3C]">{slide.highlight}</span>
-                </h1>
-              </div>
+            {heroSlides.map((slide, index) => (
+              <img
+                key={slide.image}
+                src={slide.image}
+                alt={slide.alt}
+                aria-hidden={index !== currentSlide}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  index === currentSlide ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ))}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70" />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setCurrentSlide((currentSlide - 1 + heroSlides.length) % heroSlides.length)}
+            className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition-colors hover:bg-black/60"
+            aria-label="Previous hero image"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrentSlide((currentSlide + 1) % heroSlides.length)}
+            className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition-colors hover:bg-black/60"
+            aria-label="Next hero image"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+
+          <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 gap-3">
+            {heroSlides.map((slide, index) => (
+              <button
+                key={slide.image}
+                type="button"
+                onClick={() => setCurrentSlide(index)}
+                className={`h-3 rounded-full transition-all ${
+                  index === currentSlide ? "w-8 bg-white" : "w-3 bg-white/50 hover:bg-white/75"
+                }`}
+                aria-label={`Go to hero image ${index + 1}`}
+                aria-pressed={index === currentSlide}
+              />
+            ))}
+          </div>
+
+          <div className="container relative z-10 px-4">
+            <div className="max-w-3xl text-white">
+              <p className="mb-4 text-sm font-medium uppercase tracking-[0.3em] text-white/90">
+                {heroSlides[currentSlide].subtitle}
+              </p>
+              <h1 className="mb-6 font-serif text-4xl font-bold leading-tight md:text-6xl lg:text-7xl">
+                {heroSlides[currentSlide].title}
+                <br />
+                <span className="text-[#E89B3C]">{heroSlides[currentSlide].highlight}</span>
+              </h1>
+              {/* <Link href="/apply">
+                <Button size="lg" className="bg-[#E89B3C] px-8 py-6 text-lg text-white hover:bg-[#d88a2b]">
+                  Apply Now
+                </Button>
+              </Link> */}
             </div>
           </div>
-        ))}
-
-        {/* Slider Controls */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-3 z-10">
-          {heroSlides.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentSlide(index)}
-              className={`w-3 h-3 rounded-full transition-all ${
-                index === currentSlide ? "bg-[#E89B3C] w-8" : "bg-white/50"
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
-        </div>
-      </section>
+        </section>
 
       {/* Three Feature Cards */}
       <section className="py-16">
@@ -487,6 +521,7 @@ export default function CorporateLease() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );
