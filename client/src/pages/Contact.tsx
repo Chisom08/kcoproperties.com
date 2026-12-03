@@ -65,10 +65,10 @@ export default function Contact() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Phone</h3>
                         <a
-                          href="tel:+1234567890"
+                          href="tel:+19016091891"
                           className="text-muted-foreground hover:text-primary transition-colors"
                         >
-                          (901) 607-7890
+                          (901) 609-1891
                         </a>
                       </div>
                     </div>
@@ -80,10 +80,10 @@ export default function Contact() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Email</h3>
                         <a
-                          href="mailto:info@kcoproperties.com"
+                          href="mailto:clientcare@kcoproperties.com"
                           className="text-muted-foreground hover:text-primary transition-colors"
                         >
-                          info@kcoproperties.com
+                          clientcare@kcoproperties.com
                         </a>
                       </div>
                     </div>
@@ -97,11 +97,11 @@ export default function Contact() {
                         <MapPin className="h-6 w-6 text-secondary" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-lg mb-1">Office</h3>
+                        <h3 className="font-semibold text-lg mb-1">Mailing Address</h3>
                         <p className="text-muted-foreground">
-                          123 Main Street
+                          P.O. Box 752141
                           <br />
-                          Your City, ST 12345
+                          Memphis, TN 38175
                         </p>
                       </div>
                     </div>

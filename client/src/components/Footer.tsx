@@ -65,18 +65,18 @@ export default function Footer() {
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-sm text-primary-foreground/80">
                 <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                <span>123 Main Street<br />Your City, ST 12345</span>
+                <span>P.O. Box 752141<br />Memphis, TN 38175</span>
               </li>
               <li className="flex items-center gap-2 text-sm text-primary-foreground/80">
                 <Phone className="h-4 w-4 flex-shrink-0" />
-                <a href="tel:+1234567890" className="hover:text-secondary transition-colors">
-                  (901) 607-7890
+                <a href="tel:+19016091891" className="hover:text-secondary transition-colors">
+                  (901) 609-1891
                 </a>
               </li>
               <li className="flex items-center gap-2 text-sm text-primary-foreground/80">
                 <Mail className="h-4 w-4 flex-shrink-0" />
-                <a href="mailto:info@kcoproperties.com" className="hover:text-secondary transition-colors">
-                  info@kcoproperties.com
+                <a href="mailto:clientcare@kcoproperties.com" className="hover:text-secondary transition-colors">
+                  clientcare@kcoproperties.com
                 </a>
               </li>
             </ul>

@@ -1,18 +1,77 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import PropertyCard from "@/components/PropertyCard";
 import { trpc } from "@/lib/trpc";
-import { CheckCircle, Home as HomeIcon, MapPin, Bed, Bath, Square, ArrowRight } from "lucide-react";
+import { CheckCircle, Home as HomeIcon, MapPin, Bed, Bath, Square, DollarSign, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import SEO from "@/components/SEO";
 
+const heroSlides = [
+  {
+    image: "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?w=1920&h=1080&fit=crop",
+    alt: "Bright, modern rental home kitchen",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1920&h=1080&fit=crop",
+    alt: "Modern apartment living room",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1920&h=1080&fit=crop",
+    alt: "Comfortable apartment interior",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1920&h=1080&fit=crop",
+    alt: "Contemporary rental home interior",
+  },
+];
+
 export default function Home() {
-  const { data: availableProperties, isLoading } = trpc.properties.available.useQuery();
-  
-  // Show first 3 featured properties
-  const featuredProperties = availableProperties?.slice(0, 3) || [];
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const { data: availableProperties } = trpc.properties.available.useQuery();
+    console.log(availableProperties )
+  const pennyLaneProperty = availableProperties?.find(
+    (property) => property.name.toLowerCase() === "489 penny lane"
+  );
+  const pennyLane493Property = availableProperties?.find(
+    (property) => property.name.toLowerCase() === "493 penny lane"
+  );
+  const hatchieStreetProperty = availableProperties?.find(
+    (property) => property.name.toLowerCase() === "1317 hatchie street"
+  );
+  const pennyLaneDetailsHref = pennyLaneProperty
+    ? `/properties/${pennyLaneProperty.id}`
+    : "/properties";
+  const pennyLaneRent = pennyLaneProperty
+    ? (pennyLaneProperty.rentAmount / 100).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 0,
+      })
+    : "$1,650";
+  const pennyLane493DetailsHref = pennyLane493Property
+    ? `/properties/${pennyLane493Property.id}`
+    : "/properties";
+  const pennyLane493Rent = pennyLane493Property
+    ? (pennyLane493Property.rentAmount / 100).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 0,
+      })
+    : "$2,500";
+  const hatchieStreetDetailsHref = hatchieStreetProperty
+    ? `/properties/${hatchieStreetProperty.id}`
+    : "/properties";
+  const hatchieStreetRentProperty = hatchieStreetProperty ?? availableProperties?.[2];
+  const hatchieStreetRent = hatchieStreetRentProperty
+    ? (hatchieStreetRentProperty.rentAmount / 100).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 0,
+      })
+    : undefined;
 
   const organizationSchema = {
     "@context": "https://schema.org",
@@ -43,13 +102,51 @@ export default function Home() {
       <main className="flex-1">
         {/* Full-Screen Hero Section */}
         <section className="relative h-screen flex items-center justify-center bg-gray-900">
-          <div className="absolute inset-0 overflow-hidden">
-            <img 
-              src="/hero-building.jpg" 
-              alt="Modern apartment building" 
-              className="w-full h-full object-cover"
-            />
+          <div className="absolute inset-0 overflow-hidden" role="region" aria-label="Rental home photos" aria-roledescription="carousel">
+            {heroSlides.map((slide, index) => (
+              <img
+                key={slide.image}
+                src={slide.image}
+                alt={slide.alt}
+                aria-hidden={index !== currentSlide}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  index === currentSlide ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ))}
             <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70"></div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setCurrentSlide((currentSlide - 1 + heroSlides.length) % heroSlides.length)}
+            className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition-colors hover:bg-black/60"
+            aria-label="Previous hero image"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrentSlide((currentSlide + 1) % heroSlides.length)}
+            className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition-colors hover:bg-black/60"
+            aria-label="Next hero image"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+
+          <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 gap-3">
+            {heroSlides.map((slide, index) => (
+              <button
+                key={slide.image}
+                type="button"
+                onClick={() => setCurrentSlide(index)}
+                className={`h-3 rounded-full transition-all ${
+                  index === currentSlide ? "w-8 bg-white" : "w-3 bg-white/50 hover:bg-white/75"
+                }`}
+                aria-label={`Go to hero image ${index + 1}`}
+                aria-pressed={index === currentSlide}
+              />
+            ))}
           </div>
           
           <div className="container relative z-10 text-center text-white px-4">
@@ -148,24 +245,186 @@ export default function Home() {
             </div>
 
             {/* Featured Properties */}
-            {!isLoading && featuredProperties.length > 0 && (
-              <div>
-                <h3 className="text-2xl font-bold mb-8 text-primary">Featured Vacancies</h3>
-                <div className="grid md:grid-cols-3 gap-8">
-                  {featuredProperties.map((property) => (
-                    <PropertyCard key={property.id} property={property} />
-                  ))}
-                </div>
-                <div className="mt-12">
-                  <Link href="/vacancies">
-                    <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
-                      View All Available Properties
-                      <ArrowRight className="ml-2 h-5 w-5" />
-                    </Button>
+            <div>
+              <h3 className="text-2xl font-bold mb-8 text-primary">Featured Vacancies</h3>
+              <div className="grid md:grid-cols-3 gap-8">
+                <Card className="group overflow-hidden border-2 transition-all duration-300 hover:border-sky-blue/30 hover:shadow-2xl">
+                  <Link href={pennyLaneDetailsHref}>
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src="/489-penny-lane.jpg"
+                        alt="Interior floor plan of 489 Penny Lane"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <Badge className="absolute right-3 top-3 bg-green-500 text-white">
+                        Available
+                      </Badge>
+                    </div>
                   </Link>
-                </div>
+                  <CardContent className="p-5 text-left">
+                    <Link href={pennyLaneDetailsHref}>
+                      <h4 className="mb-1 text-xl font-bold text-foreground transition-colors group-hover:text-sky-blue">
+                        489 Penny Lane
+                      </h4>
+                    </Link>
+                    <div className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
+                      <MapPin className="h-4 w-4" />
+                      <span>Brownsville, TN</span>
+                    </div>
+                    <div className="mb-3 flex items-center gap-2">
+                      <div className="flex items-center gap-1 text-2xl font-bold text-primary">
+                        <DollarSign className="h-5 w-5" />
+                        <span>{pennyLaneRent}</span>
+                      </div>
+                      <span className="text-sm text-muted-foreground">/month</span>
+                    </div>
+                    <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1"><Bed className="h-4 w-4" />2 Bed</span>
+                      <span className="flex items-center gap-1"><Bath className="h-4 w-4" />1 Bath</span>
+                      <span className="flex items-center gap-1"><Square className="h-4 w-4" />1,200 sqft</span>
+                    </div>
+                    <Badge variant="secondary" className="text-xs">
+                      Duplex
+                    </Badge>
+                    <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">
+                      Beautiful 2-bedroom apartment with stunning sunset views. Modern kitchen with stainless steel appliances, in-unit washer/dryer, and private balcony; tucked away in a quiet neighborhood. Walking distance to shops and restaurants.
+                    </p>
+                  </CardContent>
+                  <CardFooter className="flex gap-2 p-4 pt-0">
+                    <Link href="/properties/1" className="flex-1">
+                      <Button variant="outline" className="w-full">
+                        View Details
+                      </Button>
+                    </Link>
+                    <Link href="/rental" className="flex-1">
+                      <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                        Apply Now
+                      </Button>
+                    </Link>
+                  </CardFooter>
+                </Card>
+                <Card className="group overflow-hidden border-2 transition-all duration-300 hover:border-sky-blue/30 hover:shadow-2xl">
+                  <Link href={pennyLane493DetailsHref}>
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src="/485-penny-lane.jpg"
+                        alt="Interior floor plan of 493 Penny Lane"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <Badge className="absolute right-3 top-3 bg-green-500 text-white">
+                        Available
+                      </Badge>
+                    </div>
+                  </Link>
+                  <CardContent className="p-5 text-left">
+                    <Link href={pennyLane493DetailsHref}>
+                      <h4 className="mb-1 text-xl font-bold text-foreground transition-colors group-hover:text-sky-blue">
+                        493 Penny Lane
+                      </h4>
+                    </Link>
+                    <div className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
+                      <MapPin className="h-4 w-4" />
+                      <span>Brownsville, TN</span>
+                    </div>
+                    <div className="mb-3 flex items-center gap-2">
+                      <div className="flex items-center gap-1 text-2xl font-bold text-primary">
+                        <DollarSign className="h-5 w-5" />
+                        <span>{pennyLane493Rent}</span>
+                      </div>
+                      <span className="text-sm text-muted-foreground">/month</span>
+                    </div>
+                    <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1"><Bed className="h-4 w-4" />2 Bed</span>
+                      <span className="flex items-center gap-1"><Bath className="h-4 w-4" />1 Bath</span>
+                      <span className="flex items-center gap-1"><Square className="h-4 w-4" />1,200 sqft</span>
+                    </div>
+                    <Badge variant="secondary" className="text-xs">
+                      Duplex
+                    </Badge>
+                    <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">
+                      Bright and stylish 2-bedroom duplex featuring modern finishes, stainless-steel kitchen appliances, an in-unit washer and dryer, and a private balcony with stunning sunset views. Nestled in a quiet neighborhood and just a short walk to nearby shops and restaurants.
+                    </p>
+                  </CardContent>
+                  <CardFooter className="flex gap-2 p-4 pt-0">
+                    <Link href="/properties/1" className="flex-1">
+                      <Button variant="outline" className="w-full">
+                        View Details
+                      </Button>
+                    </Link>
+                    <Link href="/rental" className="flex-1">
+                      <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                        Apply Now
+                      </Button>
+                    </Link>
+                  </CardFooter>
+                </Card>
+                <Card className="group overflow-hidden border-2 transition-all duration-300 hover:border-sky-blue/30 hover:shadow-2xl">
+                  <Link href={hatchieStreetDetailsHref}>
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src="/1317-hatchie-street-floor-plan.jpg"
+                        alt="Interior floor plan of 1317 Hatchie Street"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <Badge className="absolute right-3 top-3 bg-green-500 text-white">
+                        Available
+                      </Badge>
+                    </div>
+                  </Link>
+                  <CardContent className="p-5 text-left">
+                    <Link href={hatchieStreetDetailsHref}>
+                      <h4 className="mb-1 text-xl font-bold text-foreground transition-colors group-hover:text-sky-blue">
+                        1317 Hatchie Street
+                      </h4>
+                    </Link>
+                    <div className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
+                      <MapPin className="h-4 w-4" />
+                      <span>Brownsville, TN</span>
+                    </div>
+                    {hatchieStreetRent && (
+                      <div className="mb-3 flex items-center gap-2">
+                        <div className="flex items-center gap-1 text-2xl font-bold text-primary">
+                          <DollarSign className="h-5 w-5" />
+                          <span>{hatchieStreetRent}</span>
+                        </div>
+                        <span className="text-sm text-muted-foreground">/month</span>
+                      </div>
+                    )}
+                    <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1"><Bed className="h-4 w-4" />2 Bed</span>
+                      <span className="flex items-center gap-1"><Bath className="h-4 w-4" />1 Bath</span>
+                      <span className="flex items-center gap-1"><Square className="h-4 w-4" />1,200 sqft</span>
+                    </div>
+                    <Badge variant="secondary" className="text-xs">
+                      Duplex
+                    </Badge>
+                    <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">
+                      Modern 2-bedroom apartment offering sunset views, stainless-steel appliances, in-unit washer/dryer, and a private balcony. Set in a quiet, tucked-away community just steps from popular shops and restaurants.
+                    </p>
+                  </CardContent>
+                  <CardFooter className="flex gap-2 p-4 pt-0">
+                    <Link href="/properties/1" className="flex-1">
+                      <Button variant="outline" className="w-full">
+                        View Details
+                      </Button>
+                    </Link>
+                    <Link href="/rental" className="flex-1">
+                      <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                        Apply Now
+                      </Button>
+                    </Link>
+                  </CardFooter>
+                </Card>
               </div>
-            )}
+              <div className="mt-12">
+                <Link href="/vacancies">
+                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
+                    View All Available Properties
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -243,12 +502,15 @@ export default function Home() {
           </div>
           
           <div className="container relative z-10 text-center text-white">
-            <p className="text-sm uppercase tracking-[0.3em] mb-4 text-sky-blue font-medium">READY TO MOVE IN</p>
+            <p className="text-sm uppercase tracking-[0.3em] mb-4 text-sky-blue font-medium">MOVE-IN-READY CORPORATE SUITES</p>
             <h2 className="text-3xl md:text-5xl font-bold mb-6">
-              Now Leasing
+              Need a Fully Furnished Suite?
             </h2>
             <p className="text-lg md:text-xl mb-10 max-w-2xl mx-auto text-gray-200 leading-relaxed">
-              Submit your application today. Not quite sure which property is right for you? No problem! Easily schedule an appointment with our exceptional leasing team.
+              Settle into comfortable corporate suites tailored for business travelers,
+relocations, and extended stays—without the long-term commitment.
+Complete a quick application to reserve your suite, or reach out to our team to
+schedule a tour.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/apply">
@@ -258,7 +520,7 @@ export default function Home() {
               </Link>
               <Link href="/contact">
                 <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary px-8 py-6 text-lg">
-                  Schedule a Tour
+                  Contact Us
                 </Button>
               </Link>
             </div>

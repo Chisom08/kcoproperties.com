@@ -44,6 +44,44 @@ interface TourConfirmationData {
   unitNumber?: string;
 }
 
+interface ContactFormEmailData {
+  name: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  message: string;
+}
+
+export async function sendContactFormEmail(data: ContactFormEmailData): Promise<boolean> {
+  if (!SENDGRID_API_KEY) {
+    console.error("[EmailService] Cannot send contact form email - SENDGRID_API_KEY not configured");
+    return false;
+  }
+
+  try {
+    await sgMail.send({
+      to: ["clientcare@kcoproperties.com", "kcopropertiesllc@gmail.com"],
+      from: "apply@kcoproperties.com",
+      replyTo: data.email,
+      subject: `Contact Form: ${data.subject}`,
+      text: [
+        "A new contact form message was submitted.",
+        `Name: ${data.name}`,
+        `Email: ${data.email}`,
+        `Phone: ${data.phone || "Not provided"}`,
+        `Subject: ${data.subject}`,
+        "",
+        "Message:",
+        data.message,
+      ].join("\n"),
+    });
+    return true;
+  } catch (error) {
+    console.error("[EmailService] Failed to send contact form email:", error);
+    return false;
+  }
+}
+
 /**
  * Send tour confirmation email with calendar invite attachment via SendGrid
  */

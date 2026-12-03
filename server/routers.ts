@@ -6,7 +6,7 @@ import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 import { notifyOwner } from "./_core/notification";
-import { sendTourConfirmationEmail, sendApplicationPdfEmail } from "./emailService";
+import { sendTourConfirmationEmail, sendApplicationPdfEmail, sendContactFormEmail } from "./emailService";
 import { cloudinary } from "./_core/cloudinary";
 import { InsertApplication } from "../drizzle/schema";
 import { applicationRouter } from "./routers/rental/application";
@@ -359,6 +359,14 @@ export const appRouter = router({
         }).catch(err => {
           console.error("Failed to send contact notification:", err);
         });
+
+        const emailSent = await sendContactFormEmail(input);
+        if (!emailSent) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Your message was saved, but the contact team email could not be sent. Please email clientcare@kcoproperties.com directly.",
+          });
+        }
         
         return result;
       }),
