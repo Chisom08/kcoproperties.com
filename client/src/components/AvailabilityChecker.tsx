@@ -60,12 +60,12 @@ export default function AvailabilityChecker({ propertyId }: AvailabilityCheckerP
           <Building2 className="h-5 w-5 text-sky-blue" />
           Available Units
           <Badge variant="secondary" className="ml-auto">
-            {availableUnits.length} {availableUnits.length === 1 ? 'Unit' : 'Units'}
+            1 Unit
           </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {availableUnits.map((unit) => {
+        {availableUnits.slice(0, 1).map((unit) => {
           const rentAmount = (unit.rentAmount / 100).toLocaleString('en-US', {
             style: 'currency',
             currency: 'USD',
