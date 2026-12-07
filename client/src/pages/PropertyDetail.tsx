@@ -7,7 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bed, Bath, Square, MapPin, DollarSign, Calendar, Home, Check, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Bed, Bath, Square, MapPin, Calendar, Home, Check, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
 const pennyLane489Images = [
@@ -500,7 +500,6 @@ export default function PropertyDetail() {
                   <CardContent className="p-6 space-y-6">
                     <div>
                       <div className="flex items-baseline gap-2 mb-1">
-                        <DollarSign className="h-6 w-6 text-primary" />
                         <span className="text-4xl font-bold text-primary">{rentAmount}</span>
                         <span className="text-muted-foreground">/month</span>
                       </div>

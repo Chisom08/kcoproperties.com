@@ -5,8 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { trpc } from "@/lib/trpc";
-import { CheckCircle, Home as HomeIcon, MapPin, Bed, Bath, Square, DollarSign, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { CheckCircle, Home as HomeIcon, MapPin, Bed, Bath, Square, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import SEO from "@/components/SEO";
 
 const heroSlides = [
@@ -30,48 +29,9 @@ const heroSlides = [
 
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const { data: availableProperties } = trpc.properties.available.useQuery();
-    console.log(availableProperties )
-  const pennyLaneProperty = availableProperties?.find(
-    (property) => property.name.toLowerCase() === "489 penny lane"
-  );
-  const pennyLane493Property = availableProperties?.find(
-    (property) => property.name.toLowerCase() === "493 penny lane"
-  );
-  const hatchieStreetProperty = availableProperties?.find(
-    (property) => property.name.toLowerCase() === "1317 hatchie street"
-  );
-  const pennyLaneDetailsHref = pennyLaneProperty
-    ? `/properties/${pennyLaneProperty.id}`
-    : "/properties";
-  const pennyLaneRent = pennyLaneProperty
-    ? (pennyLaneProperty.rentAmount / 100).toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 0,
-      })
-    : "$1,650";
-  const pennyLane493DetailsHref = pennyLane493Property
-    ? `/properties/${pennyLane493Property.id}`
-    : "/properties";
-  const pennyLane493Rent = pennyLane493Property
-    ? (pennyLane493Property.rentAmount / 100).toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 0,
-      })
-    : "$2,500";
-  const hatchieStreetDetailsHref = hatchieStreetProperty
-    ? `/properties/${hatchieStreetProperty.id}`
-    : "/properties";
-  const hatchieStreetRentProperty = hatchieStreetProperty ?? availableProperties?.[2];
-  const hatchieStreetRent = hatchieStreetRentProperty
-    ? (hatchieStreetRentProperty.rentAmount / 100).toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 0,
-      })
-    : undefined;
+  const pennyLaneDetailsHref = "/properties/1";
+  const pennyLane493DetailsHref = "/properties/2";
+  const hatchieStreetDetailsHref = "/properties/5";
 
   const organizationSchema = {
     "@context": "https://schema.org",
@@ -271,13 +231,6 @@ export default function Home() {
                       <MapPin className="h-4 w-4" />
                       <span>Brownsville, TN</span>
                     </div>
-                    <div className="mb-3 flex items-center gap-2">
-                      <div className="flex items-center gap-1 text-2xl font-bold text-primary">
-                        <DollarSign className="h-5 w-5" />
-                        <span>{pennyLaneRent}</span>
-                      </div>
-                      <span className="text-sm text-muted-foreground">/month</span>
-                    </div>
                     <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1"><Bed className="h-4 w-4" />2 Bed</span>
                       <span className="flex items-center gap-1"><Bath className="h-4 w-4" />1 Bath</span>
@@ -291,7 +244,7 @@ export default function Home() {
                     </p>
                   </CardContent>
                   <CardFooter className="flex gap-2 p-4 pt-0">
-                    <Link href="/properties/1" className="flex-1">
+                    <Link href={pennyLaneDetailsHref} className="flex-1">
                       <Button variant="outline" className="w-full">
                         View Details
                       </Button>
@@ -326,13 +279,6 @@ export default function Home() {
                       <MapPin className="h-4 w-4" />
                       <span>Brownsville, TN</span>
                     </div>
-                    <div className="mb-3 flex items-center gap-2">
-                      <div className="flex items-center gap-1 text-2xl font-bold text-primary">
-                        <DollarSign className="h-5 w-5" />
-                        <span>{pennyLane493Rent}</span>
-                      </div>
-                      <span className="text-sm text-muted-foreground">/month</span>
-                    </div>
                     <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1"><Bed className="h-4 w-4" />2 Bed</span>
                       <span className="flex items-center gap-1"><Bath className="h-4 w-4" />1 Bath</span>
@@ -346,7 +292,7 @@ export default function Home() {
                     </p>
                   </CardContent>
                   <CardFooter className="flex gap-2 p-4 pt-0">
-                    <Link href="/properties/1" className="flex-1">
+                    <Link href={pennyLane493DetailsHref} className="flex-1">
                       <Button variant="outline" className="w-full">
                         View Details
                       </Button>
@@ -381,15 +327,6 @@ export default function Home() {
                       <MapPin className="h-4 w-4" />
                       <span>Brownsville, TN</span>
                     </div>
-                    {hatchieStreetRent && (
-                      <div className="mb-3 flex items-center gap-2">
-                        <div className="flex items-center gap-1 text-2xl font-bold text-primary">
-                          <DollarSign className="h-5 w-5" />
-                          <span>{hatchieStreetRent}</span>
-                        </div>
-                        <span className="text-sm text-muted-foreground">/month</span>
-                      </div>
-                    )}
                     <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1"><Bed className="h-4 w-4" />2 Bed</span>
                       <span className="flex items-center gap-1"><Bath className="h-4 w-4" />1 Bath</span>
@@ -403,7 +340,7 @@ export default function Home() {
                     </p>
                   </CardContent>
                   <CardFooter className="flex gap-2 p-4 pt-0">
-                    <Link href="/properties/1" className="flex-1">
+                    <Link href={hatchieStreetDetailsHref} className="flex-1">
                       <Button variant="outline" className="w-full">
                         View Details
                       </Button>
