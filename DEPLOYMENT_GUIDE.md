@@ -214,6 +214,13 @@ SENDGRID_API_KEY=your_sendgrid_api_key_here
 SENDGRID_FROM_EMAIL=apply@kcoproperties.com
 SENDGRID_FROM_NAME=KCO Properties
 
+# Optional SMTP fallback for contact form delivery
+SMTP_HOST=your_smtp_host
+SMTP_PORT=587
+SMTP_USER=your_smtp_username
+SMTP_PASS=your_smtp_password
+SMTP_FROM=apply@kcoproperties.com
+
 # Application Configuration
 VITE_APP_TITLE=KCO Properties - Rental Property Management
 VITE_APP_LOGO=/KCOLogo&Name_white-Copy.png

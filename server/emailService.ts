@@ -20,6 +20,7 @@ export type { ApplicationReceiptData, ResumeLinkData, AdminPaymentNotificationDa
 
 // Initialize SendGrid with API key from environment (used for most emails)
 const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
+const SENDGRID_FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL || 'apply@kcoproperties.com';
 if (SENDGRID_API_KEY) {
   sgMail.setApiKey(SENDGRID_API_KEY);
 } else {
@@ -53,31 +54,51 @@ interface ContactFormEmailData {
 }
 
 export async function sendContactFormEmail(data: ContactFormEmailData): Promise<boolean> {
-  if (!SENDGRID_API_KEY) {
-    console.error("[EmailService] Cannot send contact form email - SENDGRID_API_KEY not configured");
+  const mail = {
+    to: ["clientcare@kcoproperties.com", "kcopropertiesllc@gmail.com"],
+    replyTo: data.email,
+    subject: `Contact Form: ${data.subject}`,
+    text: [
+      "A new contact form message was submitted.",
+      `Name: ${data.name}`,
+      `Email: ${data.email}`,
+      `Phone: ${data.phone || "Not provided"}`,
+      `Subject: ${data.subject}`,
+      "",
+      "Message:",
+      data.message,
+    ].join("\n"),
+  };
+
+  if (SENDGRID_API_KEY) {
+    try {
+      await sgMail.send({ ...mail, from: SENDGRID_FROM_EMAIL });
+      return true;
+    } catch (error) {
+      if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
+        console.warn("[EmailService] SendGrid contact delivery failed; trying SMTP fallback:", error);
+      } else {
+        console.error("[EmailService] Failed to send contact form email via SendGrid:", error);
+      }
+    }
+  }
+
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+    console.error("[EmailService] Cannot send contact form email - SMTP fallback is not configured");
     return false;
   }
 
   try {
-    await sgMail.send({
-      to: ["clientcare@kcoproperties.com", "kcopropertiesllc@gmail.com"],
-      from: "apply@kcoproperties.com",
-      replyTo: data.email,
-      subject: `Contact Form: ${data.subject}`,
-      text: [
-        "A new contact form message was submitted.",
-        `Name: ${data.name}`,
-        `Email: ${data.email}`,
-        `Phone: ${data.phone || "Not provided"}`,
-        `Subject: ${data.subject}`,
-        "",
-        "Message:",
-        data.message,
-      ].join("\n"),
+    const transporter = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: SMTP_PORT === 465,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
     });
+    await transporter.sendMail({ ...mail, from: SMTP_FROM });
     return true;
   } catch (error) {
-    console.error("[EmailService] Failed to send contact form email:", error);
+    console.error("[EmailService] Failed to send contact form email via SMTP:", error);
     return false;
   }
 }

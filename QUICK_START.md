@@ -96,6 +96,12 @@ JWT_SECRET=your_random_32_char_secret_here
 SENDGRID_API_KEY=your_sendgrid_api_key
 SENDGRID_FROM_EMAIL=apply@kcoproperties.com
 SENDGRID_FROM_NAME=KCO Properties
+# Optional contact-form fallback if SendGrid delivery fails
+SMTP_HOST=your_smtp_host
+SMTP_PORT=587
+SMTP_USER=your_smtp_username
+SMTP_PASS=your_smtp_password
+SMTP_FROM=apply@kcoproperties.com
 VITE_APP_TITLE=KCO Properties - Rental Property Management
 VITE_APP_LOGO=/KCOLogo&Name_white-Copy.png
 ```
@@ -189,6 +195,9 @@ The website uses Manus OAuth for authentication. The first user to log in with t
 2. Verify sender email: `apply@kcoproperties.com`
 3. Create API key with "Mail Send" permissions
 4. Add API key to `.env` file
+
+The contact form can fall back to SMTP if SendGrid is unavailable. Configure
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` to enable it.
 
 ## Stripe Payment Setup
 
