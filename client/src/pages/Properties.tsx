@@ -30,6 +30,9 @@ export default function Properties() {
     }
     return true;
   }).sort((a, b) => {
+    if (a.id === 6) return 1;
+    if (b.id === 6) return -1;
+
     switch (sortBy) {
       case "price-low":
         return a.rentAmount - b.rentAmount;

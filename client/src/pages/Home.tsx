@@ -11,20 +11,20 @@ import SEO from "@/components/SEO";
 
 const heroSlides = [
   {
-    image: "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?w=1920&h=1080&fit=crop",
-    alt: "Bright, modern rental home kitchen",
+    image: "/home-slider-1.png",
+    alt: "KCO Properties rental home featuring a bright living room",
   },
   {
-    image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1920&h=1080&fit=crop",
-    alt: "Modern apartment living room",
+    image: "/home-slider-2.png",
+    alt: "KCO Properties rental home with a modern kitchen",
   },
   {
-    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1920&h=1080&fit=crop",
-    alt: "Comfortable apartment interior",
+    image: "/home-slider-3.png",
+    alt: "KCO Properties rental home bedroom",
   },
   {
-    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1920&h=1080&fit=crop",
-    alt: "Contemporary rental home interior",
+    image: "/home-slider-4.png",
+    alt: "KCO Properties rental home bathroom",
   },
 ];
 

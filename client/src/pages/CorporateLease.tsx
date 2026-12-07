@@ -27,29 +27,29 @@ export default function CorporateLease() {
       title: "RENT HOUSES",
       subtitle: "THAT FEEL LIKE",
       highlight: "HOME",
-      image: "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?w=1920&h=1080&fit=crop",
-      alt: "Bright, modern rental home kitchen"
+      image: "/corporate-slider-1.png",
+      alt: "KCO Properties corporate lease banner 1"
     },
     {
       title: "FULLY FURNISHED",
       subtitle: "CORPORATE",
       highlight: "HOUSING",
-      image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1920&h=1080&fit=crop",
-      alt: "Modern furnished apartment living room"
+      image: "/corporate-slider-2.png",
+      alt: "KCO Properties corporate lease banner 2"
     },
     {
       title: "COMFORTABLE",
       subtitle: "& FUNCTIONAL",
       highlight: "LIVING",
-      image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1920&h=1080&fit=crop",
-      alt: "Comfortable apartment interior"
+      image: "/corporate-slider-3.png",
+      alt: "KCO Properties corporate lease banner 3"
     },
     {
       title: "MODERN",
       subtitle: "SPACES FOR",
       highlight: "EVERY STAY",
-      image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1920&h=1080&fit=crop",
-      alt: "Contemporary furnished rental home interior"
+      image: "/corporate-slider-4.png",
+      alt: "KCO Properties corporate lease banner 4"
     }
   ];
 
