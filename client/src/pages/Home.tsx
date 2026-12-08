@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +32,14 @@ export default function Home() {
   const pennyLaneDetailsHref = "/properties/1";
   const pennyLane493DetailsHref = "/properties/2";
   const hatchieStreetDetailsHref = "/properties/5";
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setCurrentSlide((current) => (current + 1) % heroSlides.length);
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const organizationSchema = {
     "@context": "https://schema.org",
