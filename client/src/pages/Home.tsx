@@ -74,7 +74,6 @@ export default function Home() {
                 }`}
               />
             ))}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70"></div>
           </div>
 
           <button
@@ -110,13 +109,6 @@ export default function Home() {
           </div>
           
           <div className="container relative z-10 text-center text-white px-4">
-            <p className="text-sm md:text-base uppercase tracking-[0.3em] mb-4 text-sky-blue font-medium">WELCOME</p>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-              Find Your Next Home<br />with KCO Properties
-            </h1>
-            <p className="text-lg md:text-xl mb-10 max-w-2xl mx-auto text-gray-200 leading-relaxed">
-              Comfortable, convenient, and customer-focused rental homes backed by responsive local management.
-            </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/vacancies">
                 <Button size="lg" className="bg-sky-blue hover:bg-sky-blue/90 text-white px-8 py-6 text-lg">
