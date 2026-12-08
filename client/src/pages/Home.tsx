@@ -108,20 +108,6 @@ export default function Home() {
             ))}
           </div>
           
-          <div className="container relative z-10 text-center text-white px-4">
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/vacancies">
-                <Button size="lg" className="bg-sky-blue hover:bg-sky-blue/90 text-white px-8 py-6 text-lg">
-                  View Available Rentals
-                </Button>
-              </Link>
-              <Link href="/rental">
-                <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary px-8 py-6 text-lg">
-                  Apply Now
-                </Button>
-              </Link>
-            </div>
-          </div>
         </section>
 
         {/* Welcome Section */}
